@@ -2,6 +2,7 @@ export const navLinks = [
   { id: "education", title: "Education" },
   { id: "skills", title: "Skills" },
   { id: "projects", title: "Projects" },
+  { id: "freelance", title: "Freelance" },
   { id: "contact", title: "Contact" },
 ];
 
@@ -183,6 +184,73 @@ export const projects = [
     image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=1000",
     source_code_link: "https://github.com/sajidtecho/Insurance-Dashboard-Streamlit-App",
     demo_link: "",
+  },
+];
+
+export const freelanceProjects = [
+  {
+    name: "GlobalPact SustainX",
+    category: "CleanTech & ESG",
+    icon: "leaf",
+    accent: "from-emerald-500/25 via-teal-500/15 to-transparent",
+    iconColor: "text-emerald-400 border-emerald-500/40 bg-emerald-500/10",
+    domain: "globalpactsustainx.com",
+    description:
+      "Corporate web platform for GlobalPact SustainX (GlobalPact Holdings), showcasing turnkey renewable energy solutions, AI-driven ESG intelligence, EV mobility, circular economy initiatives, and certified clean energy training programs.",
+    tags: [
+      { name: "ESG & Sustainability", color: "text-emerald-400" },
+      { name: "Renewable Energy", color: "text-teal-400" },
+      { name: "Business Website", color: "text-purple-400" },
+    ],
+    live_link: "https://globalpactsustainx.com/",
+  },
+  {
+    name: "LifeHerba Group",
+    category: "HealthTech",
+    icon: "health",
+    accent: "from-green-500/25 via-cyan-500/15 to-transparent",
+    iconColor: "text-green-400 border-green-500/40 bg-green-500/10",
+    domain: "lifeherbagroup.com",
+    description:
+      "Holistic healthcare and wellness platform integrating Ayurveda, Homeopathy, Unani, Siddha, Physiotherapy, Mental Health, and Yoga—featuring practitioner consultations, pharmacy & supplements, wellness retreats, and partner portals.",
+    tags: [
+      { name: "HealthTech", color: "text-green-400" },
+      { name: "Wellness Platform", color: "text-cyan-400" },
+      { name: "Partner Portals", color: "text-purple-400" },
+    ],
+    live_link: "https://lifeherbagroup.com/",
+  },
+  {
+    name: "NGO Donations Platform",
+    category: "Social Impact",
+    icon: "charity",
+    accent: "from-rose-500/25 via-amber-500/15 to-transparent",
+    iconColor: "text-rose-400 border-rose-500/40 bg-rose-500/10",
+    domain: "ngo-donations-l0uk.onrender.com",
+    description:
+      "Web application designed to streamline online NGO donations and campaign outreach, providing supporters with an accessible, responsive interface to explore causes and contribute seamlessly.",
+    tags: [
+      { name: "Nonprofit", color: "text-rose-400" },
+      { name: "Donations", color: "text-amber-400" },
+      { name: "Web App", color: "text-cyan-400" },
+    ],
+    live_link: "https://ngo-donations-l0uk.onrender.com/",
+  },
+  {
+    name: "VisionPat Partners",
+    category: "LegalTech / IPR",
+    icon: "scale",
+    accent: "from-blue-500/25 via-indigo-500/15 to-transparent",
+    iconColor: "text-blue-400 border-blue-500/40 bg-blue-500/10",
+    domain: "visionpatpartners.com",
+    description:
+      "Professional website for VisionPat Partners, an intellectual property (IP) services and consulting firm offering guidance across patents, trademarks, copyrights, industrial designs, and corporate compliance.",
+    tags: [
+      { name: "IP Consulting", color: "text-blue-400" },
+      { name: "Corporate Site", color: "text-indigo-400" },
+      { name: "Legal Services", color: "text-purple-400" },
+    ],
+    live_link: "https://visionpatpartners.com/",
   },
 ];
 
