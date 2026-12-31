@@ -1,14 +1,13 @@
-import React, { Suspense } from "react";
+import React, { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Preload } from "@react-three/drei";
-import RobotModel from "./canvas/RobotModel";
+
+const WorkspaceCanvas = lazy(() => import("./canvas/workspace/WorkspaceCanvas"));
 
 const Hero = () => {
   return (
-    <section id="hero" className="relative w-full h-screen mx-auto overflow-hidden">
-      <div className="absolute inset-0 top-[120px] max-w-7xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-start justify-between z-10">
-        <div className="flex flex-col justify-center h-full md:w-3/5 mt-[-60px] relative z-20">
+    <section id="hero" className="relative w-full min-h-svh md:h-svh md:min-h-[600px] mx-auto overflow-hidden">
+      <div className="relative md:h-full max-w-7xl mx-auto px-6 lg:px-12 pt-28 pb-10 md:pt-20 md:pb-24 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-4 z-10">
+        <div className="flex flex-col justify-center md:w-1/2 relative z-20">
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
@@ -35,35 +34,19 @@ const Hero = () => {
           </motion.div>
         </div>
         
-        {/* 3D Canvas Area */}
-        <div className="h-full w-full md:w-2/5 absolute md:relative right-0 opacity-40 md:opacity-100 pointer-events-none md:pointer-events-auto">
-          <Canvas
-            shadows
-            frameloop="demand"
-            dpr={[1, 2]}
-            gl={{ preserveDrawingBuffer: true }}
-            camera={{
-              fov: 45,
-              near: 0.1,
-              far: 200,
-              position: [-4, 3, 6],
-            }}
-          >
-            <Suspense fallback={null}>
-              <OrbitControls
-                autoRotate
-                enableZoom={false}
-                maxPolarAngle={Math.PI / 2}
-                minPolarAngle={Math.PI / 2}
-              />
-              <RobotModel />
-            </Suspense>
-            <Preload all />
-          </Canvas>
+        {/* 3D developer workspace */}
+        <div className="relative w-full h-[92vw] max-h-[480px] md:w-1/2 md:h-full md:max-h-[680px]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(closest-side,rgba(99,82,200,0.2),rgba(59,90,190,0.07)_60%,transparent)]"
+          />
+          <Suspense fallback={null}>
+            <WorkspaceCanvas />
+          </Suspense>
         </div>
       </div>
 
-      <div className="absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center z-10">
+      <div className="absolute bottom-6 w-full hidden md:flex justify-center items-center z-10">
         <a href="#about" className="hover-target">
           <div className="w-[35px] h-[64px] rounded-3xl border-4 border-gray-400 flex justify-center items-start p-2">
             <motion.div

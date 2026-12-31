@@ -153,7 +153,7 @@ function createHand(side, mat) {
 
 function createArm(side, mat) {
   const shoulder = v(side * 0.178, 1.0, 0.0);
-  const wrist = v(side * 0.068, 0.043, -0.128)
+  const wrist = v(side * 0.068, 0.057, -0.128)
     .applyAxisAngle(v(0, 1, 0), LAPTOP.yaw).add(v(...LAPTOP.position));
   // Two-bone reach: elbow hangs down, slightly out and back
   const upper = 0.275, fore = 0.262;
@@ -273,7 +273,7 @@ export function createDeveloper(look = {}) {
       const h = p.hands[i];
       arm.forearm.rotation.set(h.lift, h.slide, 0);
       arm.hand.rotation.y = arm.handYaw - h.slide;
-      arm.fingers.forEach((f, k) => (f.rotation.x = -0.12 + 0.3 * h.fingers[k]));
+      arm.fingers.forEach((f, k) => (f.rotation.x = -0.1 + 0.24 * h.fingers[k]));
       arm.thumb.rotation.x = 0.16 * h.thumb;
     });
   };

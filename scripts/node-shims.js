@@ -2,7 +2,7 @@
 globalThis.DOMParser ??= class {
   parseFromString(text) {
     const make = (nodeName, attrs = {}, childNodes = []) => ({
-      nodeName, childNodes, style: null,
+      nodeType: 1, nodeName, childNodes, style: null,
       hasAttribute: (k) => k in attrs,
       getAttribute: (k) => attrs[k] ?? null,
     });
