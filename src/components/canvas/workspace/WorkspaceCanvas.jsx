@@ -1,7 +1,6 @@
 import React, { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
-import { Mesh, MeshDepthMaterial, PlaneGeometry, Scene, WebGLRenderTarget } from "three";
 import WorkspaceScene, { FOV } from "./WorkspaceScene";
 
 const useMedia = (query) =>
@@ -41,22 +40,8 @@ function Warmup({ onReady }) {
   useEffect(() => {
     let active = true;
     const done = () => active && onReady();
-    // Shadow maps use a depth shader that compiling the visible scene leaves out
-    const target = new WebGLRenderTarget(1, 1);
-    const caster = new Mesh(new PlaneGeometry(), new MeshDepthMaterial());
-    const casters = new Scene().add(caster);
-    const previous = gl.getRenderTarget();
-    gl.setRenderTarget(target);
-    const depth = gl.compileAsync(casters, camera);
-    gl.setRenderTarget(previous);
-    // `caster` stays alive until the first frames have drawn, so its shader is reused
-    Promise.all([gl.compileAsync(scene, camera), depth]).then(done, done);
-    return () => {
-      active = false;
-      caster.geometry.dispose();
-      caster.material.dispose();
-      target.dispose();
-    };
+    gl.compileAsync(scene, camera).then(done, done);
+    return () => { active = false; };
   }, [gl, scene, camera, onReady]);
   return null;
 }

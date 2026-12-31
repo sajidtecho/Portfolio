@@ -51,5 +51,5 @@ const tracks = nodes.flatMap(({ o, ...values }) =>
 const clip = new THREE.AnimationClip("Working", LOOP, tracks);
 const glb = await new GLTFExporter().parseAsync(scene, { binary: true, animations: [clip] });
 fs.mkdirSync("exports", { recursive: true });
-fs.writeFileSync("exports/developer-workspace.raw.glb", Buffer.from(glb));
+fs.writeFileSync("exports/developer-workspace.raw.glb", new Uint8Array(glb));
 console.log(`Exported ${tracks.length} tracks, ${(glb.byteLength / 1e6).toFixed(2)} MB before compression`);

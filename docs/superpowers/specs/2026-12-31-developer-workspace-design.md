@@ -17,3 +17,7 @@
 - Deliverables: React component wired into the hero, animated GLB export, integration guide.
 
 **Limits.** Under 120k triangles. No runtime network requests for 3D assets. No new runtime dependencies.
+
+**Changes made while building**
+- The character is a stylised likeness based on a reference photo Sajid supplied (hair, brows, goatee, skin tone). The photo is not in the repo.
+- Reflections come from direct light highlights. A reflection map was tried and removed because it blocked page load for about 0.7s on integrated graphics.

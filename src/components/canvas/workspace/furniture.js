@@ -11,8 +11,8 @@ const std = (color, roughness, metalness = 0, extra) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 
 export function createDesk() {
-  const top = std("#34343f", 0.36, 0.1);
-  const metal = std("#4a4a58", 0.4, 0.6);
+  const top = std("#34343f", 0.5, 0.1);
+  const metal = std("#4a4a58", 0.4, 0.3);
   const ceramic = std("#d9d6e4", 0.35);
   const desk = group("Desk");
   desk.add(mesh(box(1.12, 0.028, 0.64, 0.012), top, [0, DESK_TOP - 0.014, 0.54]));
@@ -128,7 +128,7 @@ function codeBars() {
 }
 
 export function createLaptop() {
-  const shell = std("#8d90a0", 0.3, 0.85);
+  const shell = std("#8d90a0", 0.34, 0.4);
   const dark = std("#15151c", 0.5, 0.2);
   const keyMaterial = std("#25252f", 0.6);
   const laptop = group("Laptop", LAPTOP.position);
@@ -173,7 +173,7 @@ export function createLaptop() {
 export function createChair() {
   const fabric = std("#33333f", 0.8);
   const plastic = std("#22222b", 0.45, 0.1);
-  const metal = std("#555563", 0.28, 0.9);
+  const metal = std("#555563", 0.3, 0.5);
   const accent = std("#7c3aed", 0.5, 0.1);
   const chair = group("Chair");
 

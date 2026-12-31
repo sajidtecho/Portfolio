@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
+import workspaceFallback from "../assets/workspace-fallback.webp";
 
 const WorkspaceCanvas = lazy(() => import("./canvas/workspace/WorkspaceCanvas"));
 
@@ -41,7 +42,7 @@ const Hero = () => {
             className="absolute inset-0 bg-[radial-gradient(closest-side,rgba(99,82,200,0.2),rgba(59,90,190,0.07)_60%,transparent)]"
           />
           <Suspense fallback={null}>
-            <WorkspaceCanvas />
+            <WorkspaceCanvas fallback={workspaceFallback} />
           </Suspense>
         </div>
       </div>

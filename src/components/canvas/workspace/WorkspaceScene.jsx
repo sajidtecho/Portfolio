@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Environment, Html, Lightformer } from "@react-three/drei";
+import { Html } from "@react-three/drei";
 import { createDeveloper } from "./developer.js";
 import { createChair, createDesk, createFloor, createLaptop } from "./furniture.js";
 import { createIcon, ICONS } from "./icons.js";
@@ -115,9 +115,10 @@ function CameraRig({ still }) {
   return null;
 }
 
+// Direct lights only: filtering an environment map blocks the page for ~0.7s on integrated GPUs.
 const Lights = ({ shadows }) => (
   <>
-    <hemisphereLight args={["#cdd3ff", "#2a2440", 1.5]} />
+    <hemisphereLight args={["#cdd3ff", "#3a3358", 2.1]} />
     <directionalLight
       position={[-1.6, 3.2, 3]} intensity={3.2} color="#fff1e4" castShadow={shadows}
       shadow-mapSize={[1024, 1024]} shadow-bias={-0.0008} shadow-normalBias={0.02} shadow-radius={5}
@@ -128,12 +129,7 @@ const Lights = ({ shadows }) => (
     <directionalLight position={[3, 2.4, -2.6]} intensity={3} color="#8b5cf6" />
     <directionalLight position={[-3, 2, -2.4]} intensity={2.2} color="#4f8dff" />
     {/* Screen glow */}
-    <pointLight position={[-0.3, 1.05, 0.2]} intensity={0.1} distance={1.3} color="#9db4ff" />
-    <Environment resolution={64} frames={1} environmentIntensity={0.9}>
-      <Lightformer form="rect" intensity={2.2} position={[-3, 4, 3]} scale={[4, 3, 1]} color="#fff4ea" />
-      <Lightformer form="rect" intensity={1.6} position={[4, 2, -2]} scale={[2, 4, 1]} color="#8b6cf6" />
-      <Lightformer form="rect" intensity={1.4} position={[-4, 2, -3]} scale={[2, 4, 1]} color="#5b8cff" />
-    </Environment>
+    <pointLight position={[-0.3, 1.05, 0.2]} intensity={0.07} distance={1.3} color="#9db4ff" />
   </>
 );
 

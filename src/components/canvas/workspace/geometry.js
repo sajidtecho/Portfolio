@@ -27,8 +27,13 @@ function fromRings(rings, first, last) {
   }
   // Whichever way the rings run, make the surface face outwards
   let volume = 0;
-  const at3 = (i) => v(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]).sub(first);
-  for (let i = 0; i < index.length; i += 3) volume += at3(index[i]).dot(at3(index[i + 1]).cross(at3(index[i + 2])));
+  const a = v(), b = v(), c = v();
+  for (let i = 0; i < index.length; i += 3) {
+    a.fromArray(positions, index[i] * 3).sub(first);
+    b.fromArray(positions, index[i + 1] * 3).sub(first);
+    c.fromArray(positions, index[i + 2] * 3).sub(first);
+    volume += a.dot(b.cross(c));
+  }
   if (volume < 0) index.reverse();
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));

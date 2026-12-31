@@ -1,9 +1,0 @@
-<body style="margin:0;background:#222"><script type="module">
-import * as THREE from 'three';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1500,1000);document.body.append(r.domElement);r.autoClear=false;r.setScissorTest(true);
-const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/exports/developer-workspace.glb');
-const s=new THREE.Scene();s.background=new THREE.Color('#2a2a36');s.add(g.scene,new THREE.HemisphereLight('#dde','#445',2));const l=new THREE.DirectionalLight('#fff',3);l.position.set(-2,3,3);s.add(l);
-const m=new THREE.AnimationMixer(g.scene);m.clipAction(g.animations[0]).play();
-[3,9.3].forEach((t,i)=>{m.setTime(t);const c=new THREE.PerspectiveCamera(26,.75,.1,20);c.position.set(0,2.1,6.5);c.lookAt(0,.95,0);r.setViewport(i*750,0,750,1000);r.setScissor(i*750,0,750,1000);r.render(s,c)});
-</script>

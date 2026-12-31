@@ -95,7 +95,7 @@ export function createIcon(def, index) {
       def.position[0] + 0.014 * w(2, 1),
       def.position[1] + 0.034 * w(3 + (index % 3), 0),
       def.position[2] + 0.02 * w(2, 2) + 0.22 * hover);
-    spin.rotation.set(0.1 * w(2, 0.5) * (1 - hover), 0.52 * w(2 + (index % 2), 0) * (1 - hover), 0.05 * w(3, 2) * (1 - hover));
+    spin.rotation.set(0.1 * w(2, 0.5) * (1 - hover), 0.42 * w(2 + (index % 2), 0) * (1 - hover), 0.05 * w(3, 2) * (1 - hover));
     spin.scale.setScalar(def.size * (1 + 0.2 * hover));
     for (const m of materials) m.emissiveIntensity = 0.1 + 0.38 * hover;
   };
