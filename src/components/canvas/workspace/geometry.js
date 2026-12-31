@@ -52,6 +52,24 @@ export function sculpt(fn, radial = 24, rows = 16, focus = 0) {
   return fromRings(rings, point(0, 0), point(Math.PI, 0));
 }
 
+/** Open surface patch: `fn(u, w)` with both inputs 0..1. */
+export function patch(fn, columns, rows) {
+  const positions = [], index = [];
+  for (let r = 0; r <= rows; r++) for (let c = 0; c <= columns; c++) positions.push(...fn(c / columns, r / rows).toArray());
+  const n = columns + 1;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < columns; c++) {
+      const a = r * n + c;
+      index.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Soft box. Higher `p` is squarer. `bend` receives each point for extra shaping. */
 export function pillow(w, h, d, p = 5, bend = (q) => q, radial = 32, rows = 20) {
   return sculpt((n) => {

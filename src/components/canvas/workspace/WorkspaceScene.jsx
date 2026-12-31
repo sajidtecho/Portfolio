@@ -8,8 +8,8 @@ import { disposeTree, group } from "./geometry.js";
 import { damp, fitDistance, LOOP, samplePose, STILL_TIME } from "./motion.js";
 
 const FOV = 26;
-const REGION = { width: 2.36, height: 2.36, fov: FOV };
-const CENTRE = [0, 1.0, 0];
+const REGION = { width: 2.36, height: 2.5, fov: FOV };
+const CENTRE = [0, 0.95, 0];
 const FACING = -1.12; // turns him towards the hero text while keeping his face visible
 
 function useObject(create) {

@@ -13,7 +13,7 @@ export const ICONS = [
   { id: "node", label: "Node.js", position: [0.8, 1.4, 0.1], size: 0.22 },
   { id: "aws", label: "AWS", position: [0.98, 0.98, -0.35], size: 0.27, compact: true },
   { id: "docker", label: "Docker", position: [-1.02, 1.08, -0.3], size: 0.27, compact: true },
-  { id: "mongodb", label: "MongoDB", position: [-0.9, 0.62, 0.25], size: 0.24 },
+  { id: "mongodb", label: "MongoDB", position: [-1.0, 0.5, 0.25], size: 0.24 },
   { id: "github", label: "GitHub", position: [0.84, 0.52, 0.3], size: 0.21, compact: true },
 ];
 

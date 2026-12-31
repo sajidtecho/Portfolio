@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { gauss, group, limb, loft, mergeDirect, mesh, pillow, sculpt, smoothstep, v } from "./geometry.js";
+import { gauss, group, limb, loft, mergeDirect, mesh, patch, pillow, sculpt, smoothstep, v } from "./geometry.js";
 import { LAPTOP } from "./furniture.js";
 
 export const LOOK = {
-  skin: "#c68a63",
-  lips: "#a65f4e",
-  hair: "#1d1512",
+  skin: "#b97c56",
+  lips: "#9c5a50",
+  hair: "#211814",
   iris: "#4a2c1a",
   hoodie: "#1f1f27",
   trousers: "#2b3040",
@@ -14,13 +14,13 @@ export const LOOK = {
 
 const HEAD_YAW = 0.32; // rests turned a little towards the viewer
 const HEAD_PITCH = 0.15;
-const EYE = { x: 0.0365, y: 0.004, z: 0.0862, r: 0.0205 };
+const EYE = { x: 0.0365, y: 0.004, z: 0.0862, r: 0.0198 };
 
 /** Skull surface for a unit direction, in head space. */
 function skull(n) {
   const p = v(n.x * 0.1, n.y * 0.134, n.z * 0.116);
   const low = Math.max(0, -n.y);
-  p.x *= 1 - 0.36 * low ** 1.5;
+  p.x *= 1 - 0.27 * low ** 1.7;
   if (n.z < 0) p.z *= 1 - 0.4 * low ** 1.5;
   else p.z += 0.01 * low ** 2;
   if (n.z > 0) {
@@ -28,10 +28,10 @@ function skull(n) {
     const ax = Math.abs(p.x);
     const { y } = p;
     const socket = gauss(ax - EYE.x, 0.016) * gauss(y - EYE.y, 0.014);
-    const brow = gauss(ax - 0.03, 0.026) * gauss(y - 0.034, 0.01);
+    const brow = gauss(ax - 0.03, 0.026) * gauss(y - 0.032, 0.01);
     const cheek = gauss(ax - 0.05, 0.02) * gauss(y + 0.034, 0.02);
     const along = smoothstep(0.024, -0.03, y) * smoothstep(-0.046, -0.034, y);
-    const nose = gauss(p.x, 0.008 + 0.005 * along) * (0.004 * gauss(y - 0.012, 0.018) + 0.023 * along);
+    const nose = gauss(p.x, 0.008 + 0.0062 * along) * (0.004 * gauss(y - 0.012, 0.018) + 0.023 * along);
     const wings = gauss(ax - 0.0125, 0.0052) * gauss(y + 0.034, 0.0065);
     const lips = gauss(p.x, 0.02) * (gauss(y + 0.064, 0.005) + 1.2 * gauss(y + 0.0755, 0.0055));
     const crease = gauss(p.x, 0.022) * gauss(y + 0.0695, 0.0022);
@@ -42,24 +42,60 @@ function skull(n) {
   return p;
 }
 
-/** Hair cap: skull pushed outwards above the hairline and tucked under the skin below it. */
+/** Hair cap: close-cropped sides, full on top, heavier towards his left where it is swept. */
 function hairCap(n) {
   const az = Math.abs(Math.atan2(n.x, n.z)); // 0 at the face, PI at the back
   const line = az < 1.05
-    ? THREE.MathUtils.lerp(0.6, 0.4, smoothstep(0.35, 1.05, az))
+    ? THREE.MathUtils.lerp(0.62, 0.44, smoothstep(0.45, 1.05, az))
     : az < 1.55
-      ? THREE.MathUtils.lerp(0.4, 0.02, smoothstep(1.05, 1.3, az))
-      : THREE.MathUtils.lerp(0.02, -0.5, smoothstep(1.55, 2.1, az));
+      ? THREE.MathUtils.lerp(0.44, -0.08, smoothstep(1.05, 1.3, az))
+      : THREE.MathUtils.lerp(-0.08, -0.5, smoothstep(1.55, 2.1, az));
   const on = smoothstep(line - 0.05, line + 0.09, n.y);
-  const top = smoothstep(0.35, 0.95, n.y);
-  const strands = 0.0016 * Math.sin(n.x * 46 + n.z * 5) * top;
-  const lift = -0.008 + on * (0.0145 + top * 0.009 + 0.01 * top * smoothstep(-0.2, 0.6, n.z) + strands);
-  return skull(n).addScaledVector(n, lift);
+  const top = smoothstep(0.45, 0.9, n.y);
+  return skull(n).addScaledVector(n, -0.008 + on * (0.0118 + top * (0.018 + 0.008 * n.x)));
+}
+
+const on = (from, to, x) => smoothstep(from, to, x);
+
+/** 0..1 coverage of moustache and goatee at a point on the face. */
+function beardAt(x, y) {
+  const ax = Math.abs(x);
+  const moustache = gauss(y + 0.0565 + 6 * ax * ax, 0.0042) * on(0.036, 0.028, ax) * (0.72 + 0.28 * on(0, 0.006, ax));
+  const sides = gauss(ax - 0.0315, 0.0045) * on(-0.054, -0.062, y) * on(-0.108, -0.094, y);
+  const chin = on(-0.086, -0.094, y - 1.5 * ax * ax * 4) * on(0.046, 0.034, ax);
+  const patchUnderLip = 0.8 * gauss(x, 0.006) * on(-0.078, -0.083, y);
+  return Math.min(1, Math.max(moustache, sides, chin, patchUnderLip) * 1.25);
+}
+
+const beard = () => patch((u, w) => {
+  const phi = (u - 0.5) * 1.15;
+  const theta = 1.9 + w * 1.05;
+  const n = v(Math.sin(theta) * Math.sin(phi), Math.cos(theta), Math.sin(theta) * Math.cos(phi));
+  const p = skull(n);
+  const cover = smoothstep(0.25, 0.75, beardAt(p.x, p.y));
+  const grain = 0.0006 * Math.sin(p.x * 1500 + p.y * 420);
+  return p.addScaledVector(n, -0.004 + cover * (0.0075 + grain));
+}, 64, 48);
+
+/** Soft stubble shading along the jaw and upper lip, painted per vertex. */
+function paintStubble(geometry) {
+  const p = geometry.attributes.position;
+  const colors = [];
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+    const jaw = on(-0.045, -0.09, y - 0.35 * Math.abs(x)) * on(-0.035, 0.02, z);
+    const sideburn = gauss(Math.abs(x) - 0.094, 0.008) * on(0.03, 0.0, y) * gauss(z - 0.022, 0.012);
+    const k = Math.min(0.5, 0.42 * jaw + 0.45 * sideburn + 0.3 * beardAt(x, y) * (z > 0 ? 1 : 0));
+    colors.push(1 - k, 1 - k * 0.98, 1 - k * 0.9);
+  }
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  return geometry;
 }
 
 function createHead(mat) {
   const head = group("Head", [0, 0.128, 0.03]);
-  const face = mesh(sculpt(skull, 88, 68, 0.5), mat.skin);
+  const face = mesh(paintStubble(sculpt(skull, 88, 68, 0.5)), mat.face);
+  face.userData.keep = true; // merging would drop its vertex colours
 
   const ray = new THREE.Raycaster();
   face.updateMatrixWorld();
@@ -68,36 +104,40 @@ function createHead(mat) {
     return v(x, y, (ray.intersectObject(face)[0]?.point.z ?? 0.08) + out);
   };
 
-  const still = group("HeadShape", null, [face, mesh(sculpt(hairCap, 72, 48), mat.hair)]);
+  const still = group("HeadShape", null, [face, mesh(sculpt(hairCap, 72, 48), mat.hair), mesh(beard(), mat.beard)]);
 
-  // Swept-back locks break up the silhouette of the hair cap
-  for (let i = 0; i < 11; i++) {
-    const s = (i - 5) / 5;
-    const at = (n, lift) => skull(n.clone().normalize()).addScaledVector(n.clone().normalize(), lift);
-    const lean = 0.1 * Math.sin(i * 2.3);
-    still.add(mesh(limb([
-      at(v(s * 0.52, 0.72 - 0.1 * s * s, 0.72 - 0.2 * s * s), 0.004),
-      at(v(s * 0.56 + 0.05, 0.92, 0.5), 0.029 - 0.01 * s * s + 0.003 * Math.sin(i * 3.1)),
-      at(v(s * 0.6 + 0.1 + lean * 0.4, 1, 0.02), 0.022 - 0.006 * s * s),
-      at(v(s * 0.6 + lean, 0.8, -0.62), 0.013),
-    ], [0.007, 0.0165, 0.015, 0.004], { radial: 9, steps: 14 }), mat.hair));
+  // Loose waves rise off the forehead and sweep up towards his left
+  const at = (x, y, z, lift) => {
+    const n = v(x, y, z).normalize();
+    return skull(n).addScaledVector(n, lift);
+  };
+  for (let row = 0; row < 3; row++) {
+    const count = [9, 8, 7][row];
+    for (let i = 0; i < count; i++) {
+      const s = (i / (count - 1)) * 2 - 1;
+      const j = Math.sin(i * 5.3 + row * 2.1); // stable variation
+      const depth = row * 0.42;
+      const crest = 0.034 + 0.012 * s + 0.004 * j - 0.004 * row;
+      still.add(mesh(limb([
+        at(s * 0.55 - 0.05, 0.8 + 0.12 * row, 0.68 - depth, 0.008),
+        at(s * 0.55 + 0.02, 0.95, 0.52 - depth, crest),
+        at(s * 0.52 + 0.17 + 0.05 * j, 1, 0.22 - depth, crest + 0.003 - 0.006 * row),
+        at(s * 0.5 + 0.3, 0.94, 0.02 - depth, crest - 0.008 - 0.007 * row),
+        at(s * 0.46 + 0.4, 0.84, -0.2 - depth, 0.008),
+      ], [0.009, 0.0175, 0.019, 0.015, 0.004], { radial: 8, steps: 11, flat: 0.8 }), mat.hair));
+    }
   }
 
   for (const s of [-1, 1]) {
     still.add(
       mesh(sculpt((n) => v(n.x * 0.009, n.y * 0.03 + 0.004, n.z * (0.017 + 0.004 * n.y)), 18, 14), mat.skin, [s * 0.1, -0.006, -0.006], [0, s * 0.3, 0]),
       mesh(new THREE.TorusGeometry(0.017, 0.0042, 8, 22, 4.4), mat.skin, [s * 0.107, 0.002, -0.004], [0, s * (Math.PI / 2 - 0.35), 0.3], [0.8, 1.35, 1]));
-    const rim = new THREE.TorusGeometry(0.0255, 0.0017, 8, 40);
-    still.add(
-      mesh(rim, mat.frame, [s * 0.0395, 0.002, 0.1165], [0, s * 0.2, 0], [1.08, 0.94, 1]),
-      mesh(limb([v(s * 0.066, 0.008, 0.111), v(s * 0.099, 0.01, 0.07), v(s * 0.108, 0.012, 0.01), v(s * 0.106, 0.002, -0.012)], [0.0018, 0.0018], { radial: 6, steps: 12 }), mat.frame));
   }
-  still.add(mesh(limb([v(-0.0135, 0.007, 0.1212), v(0, 0.0105, 0.1235), v(0.0135, 0.007, 0.1212)], [0.0017, 0.0017], { radial: 6, steps: 8 }), mat.frame));
   head.add(mergeDirect(still));
 
   const mouth = group("Mouth", surface(0, -0.0695).toArray());
-  const lip = [-0.023, -0.012, 0, 0.012, 0.023].map((x) => surface(x, -0.0695 + 5 * x * x, 0.0002).sub(mouth.position));
-  mouth.add(mesh(limb(lip, [0.0008, 0.0021, 0.0008], { radial: 8, steps: 16 }), mat.lips));
+  const lip = [-0.025, -0.013, 0, 0.013, 0.025].map((x) => surface(x, -0.0705 + 6 * x * x, 0.0004).sub(mouth.position));
+  mouth.add(mesh(limb(lip, [0.0012, 0.0034, 0.0012], { radial: 8, steps: 16 }), mat.lips));
   head.add(mouth);
 
   const eyes = [], lids = [], brows = [];
@@ -120,8 +160,8 @@ function createHead(mat) {
     const lower = mesh(new THREE.SphereGeometry(r * 1.06, 24, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.skin, eye.position.toArray(), [0.56, 0, 0]);
 
     const brow = group(`Brow${side}`, [0, 0, 0]);
-    brow.add(mesh(limb([[0.016, 0.0375], [0.03, 0.0415], [0.046, 0.041], [0.06, 0.033]].map(([x, y]) => surface(s * x, y, 0.0012)),
-      [0.0028, 0.0034, 0.0013], { radial: 8, steps: 14 }), mat.hair));
+    brow.add(mesh(limb([[0.0145, 0.0375], [0.029, 0.0395], [0.046, 0.0395], [0.062, 0.0325]].map(([x, y]) => surface(s * x, y, 0.0012)),
+      [0.0036, 0.0043, 0.0015], { radial: 8, steps: 14 }), mat.hair));
     brows.push(brow);
     head.add(eye, lid, lower, brow);
   }
@@ -199,7 +239,7 @@ function createBody(mat) {
   torso.add(
     mesh(loft([[0.46, -0.03, 0.15, 0.125], [0.5, -0.03, 0.172, 0.142], [0.58, -0.025, 0.18, 0.15], [0.7, -0.015, 0.172, 0.138],
       [0.83, -0.005, 0.184, 0.134], [0.94, 0, 0.196, 0.126], [1.01, 0.002, 0.188, 0.11], [1.06, 0.006, 0.14, 0.092],
-      [1.1, 0.01, 0.088, 0.076], [1.12, 0.012, 0.066, 0.062]], { radial: 56, steps: 72, shape: cloth }), mat.hoodie),
+      [1.1, 0.01, 0.088, 0.076], [1.12, 0.012, 0.066, 0.062]], { radial: 52, steps: 60, shape: cloth }), mat.hoodie),
     mesh(limb([v(0, 1.08, 0.008), v(0, 1.21, 0.032)], [0.053, 0.05], { radial: 24, steps: 8 }), mat.skin));
 
   // Hood: a thick collar that opens at the throat and pools behind the neck
@@ -235,7 +275,7 @@ function createBody(mat) {
         q.x *= 1 - 0.12 * smoothstep(0, -0.12, q.z);
         return q;
       }, 28, 18), mat.shoes, [s * 0.12, 0.055, 0.44], [0, s * 0.08, 0]),
-      mesh(pillow(0.086, 0.02, 0.25, 3.4), mat.sole, [s * 0.12, 0.015, 0.441], [0, s * 0.08, 0]));
+      mesh(pillow(0.086, 0.034, 0.248, 3.4), mat.sole, [s * 0.12, 0.022, 0.441], [0, s * 0.08, 0]));
   }
   return { torso, legs: mergeDirect(legs) };
 }
@@ -245,10 +285,12 @@ export function createDeveloper(look = {}) {
   const std = (color, roughness = 0.8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const mat = {
     skin: std(c.skin, 0.56), lips: std(c.lips, 0.5), hair: std(c.hair, 0.48), iris: std(c.iris, 0.25), pupil: std("#080606", 0.15),
-    white: std("#f1ece6", 0.3), glint: new THREE.MeshBasicMaterial({ color: "#ffffff" }), frame: std("#0d0d12", 0.3, 0.4),
+    white: std("#f1ece6", 0.3), glint: new THREE.MeshBasicMaterial({ color: "#ffffff" }), beard: std(c.hair, 0.8), face: std(c.skin, 0.56),
     hoodie: std(c.hoodie, 0.86), rib: std("#17171e", 0.95), cord: std("#c9c4d8", 0.7), tip: std("#a78bfa", 0.3, 0.6),
     trousers: std(c.trousers, 0.88), sock: std("#0e0e13", 0.9), shoes: std(c.shoes, 0.55), sole: std("#a9a4bd", 0.6),
   };
+
+  mat.face.vertexColors = true;
 
   const root = group("Developer");
   const { torso, legs } = createBody(mat);
@@ -266,7 +308,7 @@ export function createDeveloper(look = {}) {
     neck.position.x = 0.0025 * p.sway;
     neck.rotation.set(HEAD_PITCH + p.headPitch, HEAD_YAW + p.headYaw, p.headRoll, "YXZ");
     face.eyes.forEach((eye) => eye.rotation.set(0.1 + p.gazeY, p.gazeX, 0));
-    face.lids.forEach((lid) => (lid.rotation.x = THREE.MathUtils.lerp(-0.4, 0.5, p.blink)));
+    face.lids.forEach((lid) => (lid.rotation.x = THREE.MathUtils.lerp(-0.46, 0.5, p.blink)));
     face.brows.forEach((brow) => (brow.position.y = 0.0022 * p.smile - 0.0012 * p.blink));
     face.mouth.scale.x = 1 + 0.14 * p.smile;
     arms.forEach((arm, i) => {
