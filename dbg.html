@@ -1,15 +1,9 @@
-<body style="margin:0;background:#22222c"><script type="module">
+<body style="margin:0;background:#222"><script type="module">
 import * as THREE from 'three';
-import {createDeveloper} from '/src/components/canvas/workspace/developer.js';
-import {createDesk,createLaptop,createChair} from '/src/components/canvas/workspace/furniture.js';
-import {samplePose} from '/src/components/canvas/workspace/motion.js';
-const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1500,1000);document.body.append(r.domElement);
-r.toneMapping=THREE.ACESFilmicToneMapping;r.autoClear=false;r.setClearColor('#2a2a36');r.clear();
-const s=new THREE.Scene();const d=createDeveloper();s.add(d.root,createDesk(),createLaptop().root,createChair());
-s.add(new THREE.HemisphereLight('#dde','#445',1.6));const l=new THREE.DirectionalLight('#fff1e4',3);s.add(l,l.target);
-const V=[[0.24,0,.42,1.32,3],[.9,0,.42,1.32,3],[1.35,0.05,.42,1.32,3],[0.24,0,.42,1.32,9],[.7,.5,.5,.8,3],[2.6,.2,1.5,.9,3]];
-V.forEach(([yaw,pitch,h,cy,t],i)=>{d.pose(samplePose(t));const c=new THREE.PerspectiveCamera(20,1,.1,20);const D=h/2/Math.tan(Math.PI/18);const z=i==4?.4:.03;
-c.position.set(Math.sin(yaw)*Math.cos(pitch)*D,cy+Math.sin(pitch)*D,z+Math.cos(yaw)*Math.cos(pitch)*D);c.lookAt(0,cy,z);
-l.position.copy(c.position).add(new THREE.Vector3(-1,2,0));l.target.position.set(0,cy,0);
-const x=i%3*500,y=i<3?500:0;r.setViewport(x,y,500,500);r.setScissor(x,y,500,500);r.setScissorTest(true);r.render(s,c);});
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1500,1000);document.body.append(r.domElement);r.autoClear=false;r.setScissorTest(true);
+const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/exports/developer-workspace.glb');
+const s=new THREE.Scene();s.background=new THREE.Color('#2a2a36');s.add(g.scene,new THREE.HemisphereLight('#dde','#445',2));const l=new THREE.DirectionalLight('#fff',3);l.position.set(-2,3,3);s.add(l);
+const m=new THREE.AnimationMixer(g.scene);m.clipAction(g.animations[0]).play();
+[3,9.3].forEach((t,i)=>{m.setTime(t);const c=new THREE.PerspectiveCamera(26,.75,.1,20);c.position.set(0,2.1,6.5);c.lookAt(0,.95,0);r.setViewport(i*750,0,750,1000);r.setScissor(i*750,0,750,1000);r.render(s,c)});
 </script>

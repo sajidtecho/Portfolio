@@ -12,7 +12,9 @@
     "build": "vite build && node copy-resume.js",
     "build-only": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test",
+    "export:workspace": "node scripts/export-workspace.js && npx -y @gltf-transform/cli@4 meshopt exports/developer-workspace.raw.glb exports/developer-workspace.glb"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

@@ -30,3 +30,6 @@ CHANGELOG.md
 *.njsproj
 *.sln
 *.sw?
+
+# Unoptimised intermediate of npm run export:workspace
+exports/*.raw.glb

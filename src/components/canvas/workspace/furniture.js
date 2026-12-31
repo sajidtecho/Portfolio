@@ -107,6 +107,26 @@ const frameTexture = () => canvasTexture(512, 320, (c) => {
   c.fillRect(0, 306, 512, 14);
 });
 
+/** Untextured stand-in for the code, used by the GLB export. */
+function codeBars() {
+  const bars = group("ScreenCodeBars", [0.082, 0.19, -0.0058]);
+  const materials = new Map();
+  const cell = 0.0044;
+  CODE.slice(0, 14).forEach((line, row) => {
+    let column = 0;
+    for (const token of line.match(TOKEN) ?? []) {
+      if (token.trim()) {
+        const color = colorOf(token);
+        if (!materials.has(color)) materials.set(color, new THREE.MeshBasicMaterial({ color }));
+        const w = token.length * cell;
+        bars.add(mesh(new THREE.PlaneGeometry(w * 0.92, 0.0045), materials.get(color), [-(column * cell + w / 2), -row * 0.0112, 0], [0, Math.PI, 0]));
+      }
+      column += token.length;
+    }
+  });
+  return mergeDirect(bars);
+}
+
 export function createLaptop() {
   const shell = std("#8d90a0", 0.3, 0.85);
   const dark = std("#15151c", 0.5, 0.2);
@@ -145,6 +165,7 @@ export function createLaptop() {
   lid.add(mergeDirect(body),
     display("Screen", 0.318, 0.199, 0, 0.115, -0.0049, frameTexture(), "#1b1c2c"),
     display("ScreenCode", 0.258, 0.17, -0.03, 0.1125, -0.0054, code, "#12131f"));
+  if (!code) lid.add(codeBars());
   laptop.add(mergeDirect(base), lid);
   return { root: laptop, code };
 }
