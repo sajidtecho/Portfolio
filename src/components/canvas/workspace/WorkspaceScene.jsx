@@ -8,9 +8,9 @@ import { disposeTree, group } from "./geometry.js";
 import { damp, fitDistance, LOOP, samplePose, STILL_TIME } from "./motion.js";
 
 const FOV = 26;
-const REGION = { width: 2.36, height: 2.16, fov: FOV };
-const CENTRE = [0, 1.06, 0];
-const FACING = -1.2; // turns him towards the hero text while keeping his face visible
+const REGION = { width: 2.36, height: 2.36, fov: FOV };
+const CENTRE = [0, 1.0, 0];
+const FACING = -1.12; // turns him towards the hero text while keeping his face visible
 
 function useObject(create) {
   const object = useMemo(() => create(), [create]);
@@ -38,7 +38,7 @@ function Workspace({ still }) {
     if (!still) time.current += Math.min(delta, 0.05);
     set.pose(time.current);
   });
-  return <primitive object={set.root} rotation-y={FACING} />;
+  return <primitive object={set.root} rotation-y={FACING} scale={1.1} />;
 }
 
 function Icon({ def, index, still, interactive }) {

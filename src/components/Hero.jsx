@@ -16,7 +16,7 @@ const Hero = () => {
             <h1 className="text-white text-4xl lg:text-7xl font-bold leading-tight">
               Hi, I'm <span className="text-brand">Sajid Ahmad</span>
             </h1>
-            <h2 className="text-gray-300 text-2xl lg:text-4xl font-semibold mt-2">
+            <h2 className="text-gray-300 text-2xl lg:text-[1.7rem] font-semibold mt-3">
               Computer Science Student <span className="text-surface font-light mx-2">|</span> AI/ML Engineer
             </h2>
             <p className="mt-4 text-gray-400 text-lg lg:text-xl max-w-xl font-light">

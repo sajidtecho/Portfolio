@@ -4,7 +4,7 @@ import { group, limb, mergeDirect, mesh, pillow, v } from "./geometry.js";
 
 // Metres, in the developer's own frame: he faces +Z and +X is his left.
 export const DESK_TOP = 0.74;
-export const LAPTOP = { position: [0.05, DESK_TOP, 0.44], yaw: -0.62 };
+export const LAPTOP = { position: [0.05, DESK_TOP, 0.44], yaw: -0.7 };
 
 const box = (w, h, d, r = 0.006) => new RoundedBoxGeometry(w, h, d, 2, r);
 const std = (color, roughness, metalness = 0, extra) =>

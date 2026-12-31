@@ -6,7 +6,7 @@ import { LOOP, damp, fitDistance, samplePose } from "../src/components/canvas/wo
 import { createDeveloper } from "../src/components/canvas/workspace/developer.js";
 import { createChair, createDesk, createLaptop, LAPTOP } from "../src/components/canvas/workspace/furniture.js";
 import { ICONS, createIcon } from "../src/components/canvas/workspace/icons.js";
-import { countTriangles, limb, loft, pillow, v } from "../src/components/canvas/workspace/geometry.js";
+import { countTriangles, limb, loft, pillow, smoothstep, v } from "../src/components/canvas/workspace/geometry.js";
 
 const flat = (p) => Object.values(p).flat(3).flatMap((x) => (typeof x === "object" ? flat(x) : [x]));
 
@@ -44,6 +44,11 @@ test("damp is frame-rate independent; fitDistance backs off when narrow", () => 
   assert.ok(fitDistance(0.5, region) > fitDistance(1, region));
   assert.equal(fitDistance(2, region), fitDistance(1, region));
   assert.ok(Number.isFinite(fitDistance(0, region)));
+});
+
+test("smoothstep works with bounds in either order", () => {
+  assert.deepEqual([0, 0.5, 1].map((x) => smoothstep(0, 1, x)), [0, 0.5, 1]);
+  assert.deepEqual([0, 0.5, 1].map((x) => smoothstep(1, 0, x)), [1, 0.5, 0]);
 });
 
 test("sculpted surfaces face outwards", () => {

@@ -12,7 +12,7 @@ export const LOOK = {
   shoes: "#e4e2ea",
 };
 
-const HEAD_YAW = 0.24; // rests turned a little towards the viewer
+const HEAD_YAW = 0.32; // rests turned a little towards the viewer
 const HEAD_PITCH = 0.15;
 const EYE = { x: 0.0365, y: 0.004, z: 0.0862, r: 0.0205 };
 
@@ -31,7 +31,7 @@ function skull(n) {
     const brow = gauss(ax - 0.03, 0.026) * gauss(y - 0.034, 0.01);
     const cheek = gauss(ax - 0.05, 0.02) * gauss(y + 0.034, 0.02);
     const along = smoothstep(0.024, -0.03, y) * smoothstep(-0.046, -0.034, y);
-    const nose = gauss(p.x, 0.008 + 0.005 * along) * (0.007 * gauss(y - 0.012, 0.018) + 0.029 * along);
+    const nose = gauss(p.x, 0.008 + 0.005 * along) * (0.004 * gauss(y - 0.012, 0.018) + 0.023 * along);
     const wings = gauss(ax - 0.0125, 0.0052) * gauss(y + 0.034, 0.0065);
     const lips = gauss(p.x, 0.02) * (gauss(y + 0.064, 0.005) + 1.2 * gauss(y + 0.0755, 0.0055));
     const crease = gauss(p.x, 0.022) * gauss(y + 0.0695, 0.0022);
@@ -53,7 +53,7 @@ function hairCap(n) {
   const on = smoothstep(line - 0.05, line + 0.09, n.y);
   const top = smoothstep(0.35, 0.95, n.y);
   const strands = 0.0016 * Math.sin(n.x * 46 + n.z * 5) * top;
-  const lift = -0.008 + on * (0.0145 + top * 0.017 + 0.012 * top * smoothstep(-0.2, 0.6, n.z) + strands);
+  const lift = -0.008 + on * (0.0145 + top * 0.009 + 0.01 * top * smoothstep(-0.2, 0.6, n.z) + strands);
   return skull(n).addScaledVector(n, lift);
 }
 
@@ -77,9 +77,9 @@ function createHead(mat) {
     const lean = 0.1 * Math.sin(i * 2.3);
     still.add(mesh(limb([
       at(v(s * 0.52, 0.72 - 0.1 * s * s, 0.72 - 0.2 * s * s), 0.004),
-      at(v(s * 0.56 + 0.05, 0.92, 0.5), 0.034 - 0.012 * s * s + 0.003 * Math.sin(i * 3.1)),
-      at(v(s * 0.6 + 0.1 + lean * 0.4, 1, 0.02), 0.03 - 0.008 * s * s),
-      at(v(s * 0.6 + lean, 0.8, -0.62), 0.018),
+      at(v(s * 0.56 + 0.05, 0.92, 0.5), 0.029 - 0.01 * s * s + 0.003 * Math.sin(i * 3.1)),
+      at(v(s * 0.6 + 0.1 + lean * 0.4, 1, 0.02), 0.022 - 0.006 * s * s),
+      at(v(s * 0.6 + lean, 0.8, -0.62), 0.013),
     ], [0.007, 0.0165, 0.015, 0.004], { radial: 9, steps: 14 }), mat.hair));
   }
 
@@ -87,12 +87,12 @@ function createHead(mat) {
     still.add(
       mesh(sculpt((n) => v(n.x * 0.009, n.y * 0.03 + 0.004, n.z * (0.017 + 0.004 * n.y)), 18, 14), mat.skin, [s * 0.1, -0.006, -0.006], [0, s * 0.3, 0]),
       mesh(new THREE.TorusGeometry(0.017, 0.0042, 8, 22, 4.4), mat.skin, [s * 0.107, 0.002, -0.004], [0, s * (Math.PI / 2 - 0.35), 0.3], [0.8, 1.35, 1]));
-    const rim = new THREE.TorusGeometry(0.0268, 0.0017, 8, 40);
+    const rim = new THREE.TorusGeometry(0.0255, 0.0017, 8, 40);
     still.add(
-      mesh(rim, mat.frame, [s * 0.0375, 0.001, 0.1115], [0, s * 0.16, 0], [1.08, 0.94, 1]),
-      mesh(limb([v(s * 0.066, 0.008, 0.106), v(s * 0.099, 0.01, 0.07), v(s * 0.108, 0.012, 0.01), v(s * 0.106, 0.002, -0.012)], [0.0018, 0.0018], { radial: 6, steps: 12 }), mat.frame));
+      mesh(rim, mat.frame, [s * 0.0395, 0.002, 0.1165], [0, s * 0.2, 0], [1.08, 0.94, 1]),
+      mesh(limb([v(s * 0.066, 0.008, 0.111), v(s * 0.099, 0.01, 0.07), v(s * 0.108, 0.012, 0.01), v(s * 0.106, 0.002, -0.012)], [0.0018, 0.0018], { radial: 6, steps: 12 }), mat.frame));
   }
-  still.add(mesh(limb([v(-0.0095, 0.005, 0.1155), v(0, 0.0085, 0.119), v(0.0095, 0.005, 0.1155)], [0.0017, 0.0017], { radial: 6, steps: 8 }), mat.frame));
+  still.add(mesh(limb([v(-0.0135, 0.007, 0.1212), v(0, 0.0105, 0.1235), v(0.0135, 0.007, 0.1212)], [0.0017, 0.0017], { radial: 6, steps: 8 }), mat.frame));
   head.add(mergeDirect(still));
 
   const mouth = group("Mouth", surface(0, -0.0695).toArray());
@@ -120,8 +120,8 @@ function createHead(mat) {
     const lower = mesh(new THREE.SphereGeometry(r * 1.06, 24, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.skin, eye.position.toArray(), [0.56, 0, 0]);
 
     const brow = group(`Brow${side}`, [0, 0, 0]);
-    brow.add(mesh(limb([[0.015, 0.0345], [0.03, 0.0405], [0.046, 0.0405], [0.06, 0.032]].map(([x, y]) => surface(s * x, y, 0.0012)),
-      [0.0036, 0.0042, 0.0014], { radial: 8, steps: 14 }), mat.hair));
+    brow.add(mesh(limb([[0.016, 0.0375], [0.03, 0.0415], [0.046, 0.041], [0.06, 0.033]].map(([x, y]) => surface(s * x, y, 0.0012)),
+      [0.0028, 0.0034, 0.0013], { radial: 8, steps: 14 }), mat.hair));
     brows.push(brow);
     head.add(eye, lid, lower, brow);
   }

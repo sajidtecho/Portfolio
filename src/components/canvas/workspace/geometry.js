@@ -5,7 +5,11 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 
 export const v = (x, y, z) => new THREE.Vector3(x, y, z);
 export const gauss = (d, sigma) => Math.exp(-(d * d) / (2 * sigma * sigma));
-export const smoothstep = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+/** 0 at `a`, 1 at `b`. Unlike the Three.js helper, `a` may be larger than `b`. */
+export const smoothstep = (a, b, x) => {
+  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
 function fromRings(rings, first, last) {
   const n = rings[0].length;
