@@ -7,20 +7,20 @@ export const LOOK = {
   lips: "#a65f4e",
   hair: "#1d1512",
   iris: "#4a2c1a",
-  hoodie: "#17171d",
+  hoodie: "#1f1f27",
   trousers: "#2b3040",
   shoes: "#e4e2ea",
 };
 
 const HEAD_YAW = 0.24; // rests turned a little towards the viewer
 const HEAD_PITCH = 0.15;
-const EYE = { x: 0.0365, y: 0.004, z: 0.0755, r: 0.0205 };
+const EYE = { x: 0.0365, y: 0.004, z: 0.0862, r: 0.0205 };
 
 /** Skull surface for a unit direction, in head space. */
 function skull(n) {
   const p = v(n.x * 0.1, n.y * 0.134, n.z * 0.116);
   const low = Math.max(0, -n.y);
-  p.x *= 1 - 0.3 * low ** 1.7;
+  p.x *= 1 - 0.36 * low ** 1.5;
   if (n.z < 0) p.z *= 1 - 0.4 * low ** 1.5;
   else p.z += 0.01 * low ** 2;
   if (n.z > 0) {
@@ -31,13 +31,13 @@ function skull(n) {
     const brow = gauss(ax - 0.03, 0.026) * gauss(y - 0.034, 0.01);
     const cheek = gauss(ax - 0.05, 0.02) * gauss(y + 0.034, 0.02);
     const along = smoothstep(0.024, -0.03, y) * smoothstep(-0.046, -0.034, y);
-    const nose = gauss(p.x, 0.0075 + 0.0045 * along) * (0.005 * gauss(y - 0.012, 0.016) + 0.0265 * along);
+    const nose = gauss(p.x, 0.008 + 0.005 * along) * (0.007 * gauss(y - 0.012, 0.018) + 0.029 * along);
     const wings = gauss(ax - 0.0125, 0.0052) * gauss(y + 0.034, 0.0065);
     const lips = gauss(p.x, 0.02) * (gauss(y + 0.064, 0.005) + 1.2 * gauss(y + 0.0755, 0.0055));
     const crease = gauss(p.x, 0.022) * gauss(y + 0.0695, 0.0022);
     const chin = gauss(p.x, 0.022) * gauss(y + 0.107, 0.014);
     p.z += front * (-0.009 * socket + 0.004 * brow + 0.004 * cheek + nose + 0.009 * wings
-      + 0.0048 * lips - 0.002 * crease + 0.006 * chin);
+      + 0.0062 * lips - 0.002 * crease + 0.012 * chin);
   }
   return p;
 }
@@ -168,13 +168,13 @@ function createArm(side, mat) {
 
   const name = side > 0 ? "L" : "R";
   const sleeve = mesh(limb([shoulder.clone().add(v(-side * 0.035, 0.012, 0)), shoulder.clone().lerp(elbow, 0.35).add(v(side * 0.012, 0, 0)), elbow],
-    [0.068, 0.064, 0.052], { radial: 20, steps: 28, folds: 0.045 }), mat.hoodie);
+    [0.068, 0.064, 0.052], { radial: 20, steps: 28, folds: 0.03 }), mat.hoodie);
 
   const forearm = group(`Forearm${name}`, elbow.toArray());
   const tip = wrist.clone().sub(elbow);
   forearm.add(
     mesh(limb([v(0, 0, 0), tip.clone().multiplyScalar(0.45).add(v(0, -0.006, 0)), tip.clone().multiplyScalar(0.86)],
-      [0.053, 0.047, 0.039], { radial: 20, steps: 28, folds: 0.05 }), mat.hoodie),
+      [0.053, 0.047, 0.039], { radial: 20, steps: 28, folds: 0.03 }), mat.hoodie),
     mesh(limb([tip.clone().multiplyScalar(0.85), tip.clone().multiplyScalar(0.96)], [0.033, 0.031], { radial: 18, steps: 6 }), mat.rib),
     mesh(limb([tip.clone().multiplyScalar(0.88), tip.clone().multiplyScalar(1.03)], [0.023, 0.021], { radial: 14, steps: 6 }), mat.skin));
   mergeDirect(forearm);
@@ -235,7 +235,7 @@ function createBody(mat) {
         q.x *= 1 - 0.12 * smoothstep(0, -0.12, q.z);
         return q;
       }, 28, 18), mat.shoes, [s * 0.12, 0.055, 0.44], [0, s * 0.08, 0]),
-      mesh(pillow(0.094, 0.026, 0.262, 3.4), mat.sole, [s * 0.12, 0.015, 0.441], [0, s * 0.08, 0]));
+      mesh(pillow(0.086, 0.02, 0.25, 3.4), mat.sole, [s * 0.12, 0.015, 0.441], [0, s * 0.08, 0]));
   }
   return { torso, legs: mergeDirect(legs) };
 }
@@ -246,8 +246,8 @@ export function createDeveloper(look = {}) {
   const mat = {
     skin: std(c.skin, 0.56), lips: std(c.lips, 0.5), hair: std(c.hair, 0.48), iris: std(c.iris, 0.25), pupil: std("#080606", 0.15),
     white: std("#f1ece6", 0.3), glint: new THREE.MeshBasicMaterial({ color: "#ffffff" }), frame: std("#0d0d12", 0.3, 0.4),
-    hoodie: std(c.hoodie, 0.86), rib: std("#101015", 0.95), cord: std("#c9c4d8", 0.7), tip: std("#a78bfa", 0.3, 0.6),
-    trousers: std(c.trousers, 0.88), sock: std("#0e0e13", 0.9), shoes: std(c.shoes, 0.55), sole: std("#8b5cf6", 0.5),
+    hoodie: std(c.hoodie, 0.86), rib: std("#17171e", 0.95), cord: std("#c9c4d8", 0.7), tip: std("#a78bfa", 0.3, 0.6),
+    trousers: std(c.trousers, 0.88), sock: std("#0e0e13", 0.9), shoes: std(c.shoes, 0.55), sole: std("#a9a4bd", 0.6),
   };
 
   const root = group("Developer");

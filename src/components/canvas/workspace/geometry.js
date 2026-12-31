@@ -68,7 +68,7 @@ export function limb(points, radii, { radial = 14, steps = 18, folds = 0, flat =
   const ring = (centre, k, r, wobble = 0) =>
     Array.from({ length: radial }, (_, i) => {
       const a = -(i / radial) * Math.PI * 2;
-      const rr = r * (1 + wobble * Math.sin(a * 2 + k * 1.3));
+      const rr = r * (1 + wobble * Math.sin(a * 2 + k * 0.55));
       return centre.clone()
         .addScaledVector(normals[k], Math.cos(a) * rr)
         .addScaledVector(binormals[k], Math.sin(a) * rr * flat);
@@ -85,7 +85,7 @@ export function limb(points, radii, { radial = 14, steps = 18, folds = 0, flat =
   rings.push(...start.out.reverse());
   for (let k = 0; k <= steps; k++) {
     const t = k / steps;
-    const crease = folds * Math.sin(t * Math.PI) * Math.sin(t * 34);
+    const crease = folds * Math.sin(t * Math.PI) * (Math.sin(t * 29) + 0.6 * Math.sin(t * 47 + 1));
     rings.push(ring(curve.getPoint(t), k, radiusAt(t) * (1 + crease), folds * 0.8));
   }
   rings.push(...end.out);

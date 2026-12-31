@@ -8,7 +8,7 @@ import { disposeTree, group } from "./geometry.js";
 import { damp, fitDistance, LOOP, samplePose, STILL_TIME } from "./motion.js";
 
 const FOV = 26;
-const REGION = { width: 2.62, height: 2.2, fov: FOV };
+const REGION = { width: 2.36, height: 2.16, fov: FOV };
 const CENTRE = [0, 1.06, 0];
 const FACING = -1.2; // turns him towards the hero text while keeping his face visible
 
@@ -117,10 +117,10 @@ function CameraRig({ still }) {
 
 const Lights = ({ shadows }) => (
   <>
-    <hemisphereLight args={["#cdd3ff", "#1a1426", 0.55]} />
+    <hemisphereLight args={["#cdd3ff", "#2a2440", 1.5]} />
     <directionalLight
-      position={[-1.6, 3.2, 3]} intensity={2.5} color="#fff1e4" castShadow={shadows}
-      shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.012} shadow-radius={5}
+      position={[-1.6, 3.2, 3]} intensity={3.2} color="#fff1e4" castShadow={shadows}
+      shadow-mapSize={[1024, 1024]} shadow-bias={-0.0008} shadow-normalBias={0.02} shadow-radius={5}
     >
       <orthographicCamera attach="shadow-camera" args={[-1.3, 1.3, 1.5, -1.3, 0.5, 8]} />
     </directionalLight>
@@ -128,8 +128,8 @@ const Lights = ({ shadows }) => (
     <directionalLight position={[3, 2.4, -2.6]} intensity={3} color="#8b5cf6" />
     <directionalLight position={[-3, 2, -2.4]} intensity={2.2} color="#4f8dff" />
     {/* Screen glow */}
-    <pointLight position={[-0.3, 0.95, 0.12]} intensity={0.16} distance={1.3} color="#9db4ff" />
-    <Environment resolution={64} frames={1} environmentIntensity={0.55}>
+    <pointLight position={[-0.3, 1.05, 0.2]} intensity={0.1} distance={1.3} color="#9db4ff" />
+    <Environment resolution={64} frames={1} environmentIntensity={0.9}>
       <Lightformer form="rect" intensity={2.2} position={[-3, 4, 3]} scale={[4, 3, 1]} color="#fff4ea" />
       <Lightformer form="rect" intensity={1.6} position={[4, 2, -2]} scale={[2, 4, 1]} color="#8b6cf6" />
       <Lightformer form="rect" intensity={1.4} position={[-4, 2, -3]} scale={[2, 4, 1]} color="#5b8cff" />

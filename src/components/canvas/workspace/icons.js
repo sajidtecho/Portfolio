@@ -6,15 +6,15 @@ import { group, mergeDirect, mesh } from "./geometry.js";
 
 // Position in metres around the scene centre. `compact` icons remain on phones.
 export const ICONS = [
-  { id: "python", label: "Python", position: [-0.86, 1.5, 0.12], size: 0.23, compact: true },
-  { id: "react", label: "React", position: [-0.42, 1.8, -0.35], size: 0.25, compact: true },
+  { id: "python", label: "Python", position: [-0.82, 1.5, 0.12], size: 0.23, compact: true },
+  { id: "react", label: "React", position: [-0.46, 1.8, -0.35], size: 0.25, compact: true },
   { id: "javascript", label: "JavaScript", position: [0.05, 1.98, -0.6], size: 0.2 },
   { id: "java", label: "Java", position: [0.52, 1.78, -0.25], size: 0.25, compact: true },
-  { id: "node", label: "Node.js", position: [0.9, 1.42, 0.1], size: 0.22 },
-  { id: "aws", label: "AWS", position: [1.04, 0.98, -0.35], size: 0.27, compact: true },
-  { id: "docker", label: "Docker", position: [-1.08, 1.04, -0.3], size: 0.27, compact: true },
-  { id: "mongodb", label: "MongoDB", position: [-1.02, 0.55, 0.25], size: 0.24 },
-  { id: "github", label: "GitHub", position: [0.94, 0.5, 0.3], size: 0.21, compact: true },
+  { id: "node", label: "Node.js", position: [0.8, 1.4, 0.1], size: 0.22 },
+  { id: "aws", label: "AWS", position: [0.98, 0.98, -0.35], size: 0.27, compact: true },
+  { id: "docker", label: "Docker", position: [-1.02, 1.08, -0.3], size: 0.27, compact: true },
+  { id: "mongodb", label: "MongoDB", position: [-0.9, 0.62, 0.25], size: 0.24 },
+  { id: "github", label: "GitHub", position: [0.84, 0.52, 0.3], size: 0.21, compact: true },
 ];
 
 // Colour per separate outline, given its centre in a 0..1 box with y downwards
